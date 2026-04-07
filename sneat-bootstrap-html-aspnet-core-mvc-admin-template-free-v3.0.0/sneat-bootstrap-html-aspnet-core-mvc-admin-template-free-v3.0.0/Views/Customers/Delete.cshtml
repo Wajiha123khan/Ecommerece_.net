@@ -1,0 +1,107 @@
+@*
+    VIEW   : Views/Customers/Delete.cshtml
+    MODEL  : CustomerResponseDto
+    ROUTE  : GET  /Customers/Delete/{id}  → confirmation page dikhao
+             POST /Customers/Delete/{id}  → actually delete karo
+    PURPOSE: Customer delete karne se pehle confirm karna
+    NOTE   : [ActionName("Delete")] controller mein hai — isliye POST bhi "Delete" action se match karta hai
+*@
+@model AspnetCoreMvcFull.DTOs.Customer.CustomerResponseDto
+
+@{
+    ViewData["Title"] = "Delete Customer";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- {{!-- Page Header --}} -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">
+        <span class="text-muted fw-light">Customers /</span>
+        <span class="text-danger">Delete</span>
+      </h4>
+      <p class="text-muted mb-0">This action cannot be undone</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+      <i class="bx bx-arrow-back me-1"></i> Back to List
+    </a>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+
+      <!-- {{!-- Warning Card --}} -->
+      <div class="card border-danger">
+        <div class="card-header bg-label-danger">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-error-circle text-danger fs-4"></i>
+            <h5 class="mb-0 text-danger">Confirm Deletion</h5>
+          </div>
+        </div>
+
+        <div class="card-body">
+
+          <!-- {{!-- Warning Message --}} -->
+          <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+            <i class="bx bx-trash me-2 fs-5"></i>
+            <div>
+              Are you sure you want to <strong>permanently delete</strong> this customer?
+              All associated data will be removed and <strong>cannot be recovered</strong>.
+            </div>
+          </div>
+
+          <!-- {{!-- Customer Summary --}} -->
+          <div class="d-flex align-items-center gap-3 p-3 bg-light rounded mb-4">
+
+            <!-- {{!-- Avatar --}} -->
+            <div class="avatar avatar-lg">
+              <span class="avatar-initial rounded-circle bg-label-danger fs-4">
+                @Model.FirstName[0]@Model.LastName[0]
+              </span>
+            </div>
+
+            <!-- {{!-- Info --}} -->
+            <div>
+              <h6 class="mb-1">@Model.FirstName @Model.LastName</h6>
+              <p class="text-muted small mb-1">
+                <i class="bx bx-envelope me-1"></i>@Model.Email
+              </p>
+              <p class="text-muted small mb-1">
+                <i class="bx bx-phone me-1"></i>@Model.Phone
+              </p>
+              <p class="text-muted small mb-0">
+                <i class="bx bx-calendar me-1"></i>
+                Joined @Model.CreatedAt.ToString("MMM dd, yyyy")
+              </p>
+            </div>
+          </div>
+
+          <!-- {{!-- 
+            POST /Customers/Delete/{id} pe submit hoga
+            [ActionName("Delete")] aur [ValidateAntiForgeryToken] controller mein handle karta hai
+          --}} -->
+          <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="d-grid gap-2">
+              <!-- {{!-- Confirm Delete Button --}} -->
+              <button type="submit" class="btn btn-danger">
+                <i class="bx bx-trash me-1"></i> Yes, Delete Permanently
+              </button>
+
+              <!-- {{!-- Cancel — wapas Details pe jao --}} -->
+              <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                <i class="bx bx-x me-1"></i> Cancel — Keep Customer
+              </a>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

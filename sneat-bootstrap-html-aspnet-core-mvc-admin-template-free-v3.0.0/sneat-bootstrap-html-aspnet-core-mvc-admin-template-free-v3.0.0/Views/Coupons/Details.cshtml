@@ -1,0 +1,71 @@
+@model AspnetCoreMvcFull.DTOs.Coupon.CouponResponseDto
+@{
+    ViewData["Title"] = "Coupon Details";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4">Coupon Details</h4>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">@Model.Code</h5>
+            @if (Model.IsActive && Model.ExpiryDate > DateTime.UtcNow)
+            {
+                <span class="badge bg-success">Active</span>
+            }
+            else
+            {
+                <span class="badge bg-danger">@(Model.IsActive ? "Expired" : "Inactive")</span>
+            }
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Discount Type</p>
+                    <p class="fw-semibold">@Model.DiscountType</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Discount Value</p>
+                    <p class="fw-semibold">
+                        @if (Model.DiscountType == AspnetCoreMvcFull.Models.DiscountType.Percentage)
+                        {
+                            <span>@Model.DiscountValue%</span>
+                        }
+                        else
+                        {
+                            <span>$@Model.DiscountValue</span>
+                        }
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Minimum Order Amount</p>
+                    <p class="fw-semibold">$@Model.MinOrderAmount</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Maximum Discount</p>
+                    <p class="fw-semibold">@(Model.MaxDiscountAmount.HasValue ? "$" + Model.MaxDiscountAmount : "No cap")</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Usage</p>
+                    <p class="fw-semibold">@Model.UsedCount used out of @Model.UsageLimit</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Expiry Date</p>
+                    <p class="fw-semibold">@Model.ExpiryDate.ToString("dd MMM yyyy")</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Created At</p>
+                    <p class="fw-semibold">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Last Updated</p>
+                    <p class="fw-semibold">@Model.UpdatedAt.ToString("dd MMM yyyy HH:mm")</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</div>

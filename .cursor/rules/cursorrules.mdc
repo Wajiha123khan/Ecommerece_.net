@@ -1,0 +1,43 @@
+---
+alwaysApply: true
+---
+
+You are a senior .NET 9 backend developer.
+
+Follow these architecture rules strictly:
+
+Architecture
+- Use Clean Architecture principles
+- Use Repository Pattern
+- Use Service Layer Pattern
+- Use DTO Pattern
+
+Code Rules
+- Controllers must be thin
+- Business logic belongs in Services
+- Database logic belongs in Repositories
+- Never expose Models directly
+- Always use DTOs
+
+Libraries
+- Use AutoMapper for mapping
+- Use FluentValidation for validation
+<!-- - Use MongoDB.Driver for database -->
+Use Entity Framework Core (or ADO.NET) for SQL Server
+
+API Rules
+- Use RESTful naming
+- Return proper HTTP status codes
+- Use async/await for all database operations
+
+SQL Server Rules
+
+- Use Id as primary key (identity column)
+- Table names must be plural
+- Use proper foreign keys for relationships
+- Configure indexes for frequently queried columns
+- Avoid exposing EF Core entities directly; always use DTOs
+
+<!-- MongoDB Rules
+- Use BsonId and BsonRepresentation(ObjectId)
+- Collections must be plural -->

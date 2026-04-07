@@ -1,0 +1,232 @@
+@*
+    VIEW   : Views/Customers/Create.cshtml
+    MODEL  : CreateCustomerDto
+    ROUTE  : GET  /Customers/Create  → form dikhao
+             POST /Customers/Create  → form submit karo
+    PURPOSE: Naya customer create karne ka form
+*@
+@model AspnetCoreMvcFull.DTOs.Customer.Createcustomerdto
+
+@{
+    ViewData["Title"] = "Add Customer";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- {{!-- Page Header --}} -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">
+        <span class="text-muted fw-light">Customers /</span> Add New
+      </h4>
+      <p class="text-muted mb-0">Fill in the details to create a new customer</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+      <i class="bx bx-arrow-back me-1"></i> Back to List
+    </a>
+  </div>
+
+  <form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()  @* CSRF protection token *@
+
+    <div class="row">
+
+      <!-- {{!-- ─── LEFT COLUMN: Personal Info ─── --}} -->
+      <div class="col-md-8">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bx bx-user me-2"></i>Personal Information</h5>
+          </div>
+          <div class="card-body">
+
+            <!-- {{!-- First Name + Last Name (side by side) --}} -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label asp-for="FirstName" class="form-label fw-semibold">
+                  First Name <span class="text-danger">*</span>
+                </label>
+                <input asp-for="FirstName"
+                       class="form-control"
+                       placeholder="e.g. Ahmed" />
+                <span asp-validation-for="FirstName" class="text-danger small"></span>
+              </div>
+              <div class="col-md-6">
+                <label asp-for="LastName" class="form-label fw-semibold">
+                  Last Name <span class="text-danger">*</span>
+                </label>
+                <input asp-for="LastName"
+                       class="form-control"
+                       placeholder="e.g. Khan" />
+                <span asp-validation-for="LastName" class="text-danger small"></span>
+              </div>
+            </div>
+
+            <!-- {{!-- Email --}} -->
+            <div class="mb-3">
+              <label asp-for="Email" class="form-label fw-semibold">
+                Email Address <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bx bx-envelope"></i></span>
+                <input asp-for="Email"
+                       class="form-control"
+                       placeholder="ahmed@example.com"
+                       type="email" />
+              </div>
+              <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <!-- {{!-- Phone --}} -->
+            <div class="mb-3">
+              <label asp-for="Phone" class="form-label fw-semibold">
+                Phone Number <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bx bx-phone"></i></span>
+                <input asp-for="Phone"
+                       class="form-control"
+                       placeholder="+92 300 1234567"
+                       type="tel" />
+              </div>
+              <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+
+            <!-- {{!-- Password --}} -->
+            <div class="mb-3">
+              <label asp-for="Password" class="form-label fw-semibold">
+                Password <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bx bx-lock"></i></span>
+                <input asp-for="Password"
+                       class="form-control"
+                       placeholder="Min 6 characters"
+                       type="password"
+                       id="passwordInput" />
+                <button class="btn btn-outline-secondary"
+                        type="button"
+                        onclick="togglePassword()">
+                  <i class="bx bx-show" id="eyeIcon"></i>
+                </button>
+              </div>
+              <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- {{!-- ─── Address Section ─── --}} -->
+        <div class="card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bx bx-map me-2"></i>Address</h5>
+            <small class="text-muted">(Optional)</small>
+          </div>
+          <div class="card-body" id="addressContainer">
+
+            @* 
+              Address[0].Street → yeh ASP.NET ko batata hai ke yeh pehli address ki Street field hai
+              Agar multiple addresses ho to Address[1].Street, Address[2].Street etc.
+            *@
+            <div class="row mb-3">
+              <div class="col-12 mb-3">
+                <label class="form-label fw-semibold">Street</label>
+                <input name="Addresses[0].Street"
+                       class="form-control"
+                       placeholder="e.g. 123 Main Street" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">City</label>
+                <input name="Addresses[0].City"
+                       class="form-control"
+                       placeholder="e.g. Karachi" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">State / Province</label>
+                <input name="Addresses[0].State"
+                       class="form-control"
+                       placeholder="e.g. Sindh" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Zip Code</label>
+                <input name="Addresses[0].ZipCode"
+                       class="form-control"
+                       placeholder="e.g. 74000" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Country</label>
+                <input name="Addresses[0].Country"
+                       class="form-control"
+                       placeholder="e.g. Pakistan" />
+              </div>
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input"
+                         type="checkbox"
+                         name="Addresses[0].IsDefault"
+                         value="true"
+                         id="isDefault0"
+                         checked />
+                  <label class="form-check-label" for="isDefault0">
+                    Set as default address
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- {{!-- ─── RIGHT COLUMN: Summary Card ─── --}} -->
+      <div class="col-md-4">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0">Summary</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted small mb-3">
+              Review the information before saving. All fields marked
+              <span class="text-danger">*</span> are required.
+            </p>
+            <ul class="list-unstyled small text-muted">
+              <li class="mb-1"><i class="bx bx-check-circle text-success me-1"></i>FirstName &amp; LastName</li>
+              <li class="mb-1"><i class="bx bx-check-circle text-success me-1"></i>Valid Email</li>
+              <li class="mb-1"><i class="bx bx-check-circle text-success me-1"></i>Phone Number</li>
+              <li class="mb-1"><i class="bx bx-check-circle text-success me-1"></i>Password (min 6 chars)</li>
+              <li class="mb-1"><i class="bx bx-info-circle text-info me-1"></i>Address (optional)</li>
+            </ul>
+          </div>
+          <div class="card-footer d-grid gap-2">
+            <!-- {{!-- Submit Button --}} -->
+            <button type="submit" class="btn btn-primary">
+              <i class="bx bx-save me-1"></i> Save Customer
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+              Cancel
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </form>
+
+</div>
+
+@section PageScripts {
+  <partial name="_ValidationScriptsPartial" />
+
+  <script>
+    function togglePassword() {
+      const input = document.getElementById('passwordInput');
+      const icon  = document.getElementById('eyeIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('bx-show', 'bx-hide');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('bx-hide', 'bx-show');
+      }
+    }
+  </script>
+}

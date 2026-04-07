@@ -1,0 +1,84 @@
+@model List<AspnetCoreMvcFull.DTOs.Coupon.CouponResponseDto>
+@{
+    ViewData["Title"] = "Coupons";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold py-3 mb-0">Coupons</h4>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bx bx-plus me-1"></i> Add Coupon
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-datatable table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Type</th>
+                        <th>Value</th>
+                        <th>Min Order</th>
+                        <th>Max Discount</th>
+                        <th>Used / Limit</th>
+                        <th>Expiry</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var coupon in Model)
+                    {
+                        <tr>
+                            <td><span class="badge bg-label-primary">@coupon.Code</span></td>
+                            <td>@coupon.DiscountType</td>
+                            <td>
+                                @if (coupon.DiscountType == AspnetCoreMvcFull.Models.DiscountType.Percentage)
+                                {
+                                    <span>@coupon.DiscountValue%</span>
+                                }
+                                else
+                                {
+                                    <span>$@coupon.DiscountValue</span>
+                                }
+                            </td>
+                            <td>$@coupon.MinOrderAmount</td>
+                            <td>@(coupon.MaxDiscountAmount.HasValue ? "$" + coupon.MaxDiscountAmount : "—")</td>
+                            <td>@coupon.UsedCount / @coupon.UsageLimit</td>
+                            <td>@coupon.ExpiryDate.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                @if (coupon.IsActive && coupon.ExpiryDate > DateTime.UtcNow)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else if (!coupon.IsActive)
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Expired</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@coupon.Id"
+                                   class="btn btn-sm btn-icon btn-text-secondary" title="Details">
+                                    <i class="bx bx-show"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@coupon.Id"
+                                   class="btn btn-sm btn-icon btn-text-primary" title="Edit">
+                                    <i class="bx bx-edit"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@coupon.Id"
+                                   class="btn btn-sm btn-icon btn-text-danger" title="Delete">
+                                    <i class="bx bx-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

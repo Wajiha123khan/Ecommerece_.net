@@ -1,0 +1,159 @@
+@model List<AspnetCoreMvcFull.DTOs.Category.CategoryResponseDto>
+
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    {{!-- Page Header --}}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Categories</h4>
+            <p class="text-muted mb-0">Manage your product categories and sub-categories.</p>
+        </div>
+        <a href="@Url.Action("Create", "Categories")" class="btn btn-primary">
+            <i class="bx bx-plus me-1"></i> Add Category
+        </a>
+    </div>
+
+    {{!-- Table Card --}}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center py-3">
+            <h5 class="card-title mb-0">All Categories</h5>
+            {{!-- Search --}}
+            <div class="input-group" style="max-width: 260px;">
+                <span class="input-group-text"><i class="bx bx-search"></i></span>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search categories...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="categoryTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Slug</th>
+                        <th>Parent</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bx bx-folder-open fs-3 d-block mb-2"></i>
+                                No categories found. <a href="@Url.Action("Create", "Categories")">Create one.</a>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var cat = Model[i];
+                            <tr>
+                                <td class="text-muted">@(i + 1)</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(cat.ImageUrl))
+                                    {
+                                        <img src="@cat.ImageUrl"
+                                             alt="@cat.Name"
+                                             class="rounded"
+                                             style="width:40px; height:40px; object-fit:cover;"
+                                             onerror="this.src='/img/placeholder.png'" />
+                                    }
+                                    else
+                                    {
+                                        <span class="avatar avatar-sm rounded bg-label-secondary">
+                                            <i class="bx bx-image-alt"></i>
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">@cat.Name</span>
+                                    @if (!string.IsNullOrEmpty(cat.Description))
+                                    {
+                                        <br />
+                                        <small class="text-muted">
+                                            @(cat.Description.Length > 50
+                                                ? cat.Description.Substring(0, 50) + "…"
+                                                : cat.Description)
+                                        </small>
+                                    }
+                                </td>
+                                <td><code>@cat.Slug</code></td>
+                                <td>
+                                    @if (string.IsNullOrEmpty(cat.ParentCategoryId))
+                                    {
+                                        <span class="badge bg-label-info">Root</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">@cat.ParentCategoryId</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (cat.IsActive)
+                                    {
+                                        <span class="badge bg-label-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-label-danger">Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@cat.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                <td class="text-center">
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-icon btn-text-secondary rounded-pill"
+                                                data-bs-toggle="dropdown">
+                                            <i class="bx bx-dots-vertical-rounded"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a class="dropdown-item" href="@Url.Action("Details", "Categories", new { id = cat.Id })">
+                                                    <i class="bx bx-show me-2"></i> View
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="@Url.Action("Edit", "Categories", new { id = cat.Id })">
+                                                    <i class="bx bx-edit-alt me-2"></i> Edit
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider" /></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger" href="@Url.Action("Delete", "Categories", new { id = cat.Id })">
+                                                    <i class="bx bx-trash me-2"></i> Delete
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+@section PageScripts {
+    <script>
+        // Live search — filters rows by Name or Slug
+        document.getElementById('searchInput').addEventListener('input', function () {
+            const query = this.value.toLowerCase();
+            document.querySelectorAll('#categoryTable tbody tr').forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+    </script>
+}

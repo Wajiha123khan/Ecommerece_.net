@@ -1,0 +1,55 @@
+@model AspnetCoreMvcFull.DTOs.Coupon.CouponResponseDto
+@{
+    ViewData["Title"] = "Delete Coupon";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4">Delete Coupon</h4>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+                <i class="bx bx-error-circle me-2 fs-4"></i>
+                <div>Are you sure you want to permanently delete coupon <strong>@Model.Code</strong>?</div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Code</p>
+                    <p class="fw-semibold">@Model.Code</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Discount</p>
+                    <p class="fw-semibold">
+                        @if (Model.DiscountType == AspnetCoreMvcFull.Models.DiscountType.Percentage)
+                        {
+                            <span>@Model.DiscountValue% off</span>
+                        }
+                        else
+                        {
+                            <span>$@Model.DiscountValue off</span>
+                        }
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Used / Limit</p>
+                    <p class="fw-semibold">@Model.UsedCount / @Model.UsageLimit</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="text-muted mb-1">Expiry Date</p>
+                    <p class="fw-semibold">@Model.ExpiryDate.ToString("dd MMM yyyy")</p>
+                </div>
+            </div>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bx bx-trash me-1"></i> Yes, Delete
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

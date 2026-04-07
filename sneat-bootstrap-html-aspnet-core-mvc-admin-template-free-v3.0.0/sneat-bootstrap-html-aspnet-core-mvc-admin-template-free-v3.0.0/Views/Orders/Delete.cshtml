@@ -1,0 +1,322 @@
+@model AspnetCoreMvcFull.DTOs.Order.OrderResponseDto
+@using AspnetCoreMvcFull.Models
+
+@{
+    ViewData["Title"] = "Delete Order";
+   
+
+    var badgeClass = Model.Status switch {
+        OrderStatus.Pending   => "badge-pending",
+        OrderStatus.Confirmed => "badge-confirmed",
+        OrderStatus.Shipped   => "badge-shipped",
+        OrderStatus.Delivered => "badge-delivered",
+        OrderStatus.Cancelled => "badge-cancelled",
+        OrderStatus.Refunded  => "badge-refunded",
+        _                     => "badge-pending"
+    };
+}
+
+<style>
+    :root {
+        --ink:       #0f0f0f;
+        --ink-muted: #6b7280;
+        --surface:   #ffffff;
+        --surface-2: #f8f7f4;
+        --border:    #e5e3de;
+        --accent:    #1a1a2e;
+        --danger:    #ef4444;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+        --radius:    10px;
+        --font-head: 'DM Serif Display', Georgia, serif;
+        --font-body: 'DM Sans', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    .delete-wrapper {
+        font-family: var(--font-body);
+        background: var(--surface-2);
+        min-height: 100vh;
+        padding: 2.5rem 2rem;
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    .breadcrumb {
+        display: flex; align-items: center; gap: .5rem;
+        font-size: .8rem; color: var(--ink-muted); margin-bottom: 1.8rem;
+    }
+    .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--ink); }
+    .breadcrumb svg { width: 12px; height: 12px; }
+
+    /* ── Danger zone card ── */
+    .danger-card {
+        background: var(--surface);
+        border: 2px solid var(--danger-border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        animation: fadeInUp .25s ease;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .danger-header {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: 1.3rem 1.6rem;
+        background: var(--danger-bg);
+        border-bottom: 1.5px solid var(--danger-border);
+    }
+
+    .danger-header__icon {
+        width: 40px; height: 40px;
+        background: #fff;
+        border: 2px solid var(--danger-border);
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .danger-header__icon svg { width: 20px; height: 20px; color: var(--danger); }
+
+    .danger-header h1 {
+        font-family: var(--font-head);
+        font-size: 1.6rem;
+        font-weight: 400;
+        color: #7f1d1d;
+        margin: 0 0 .1rem;
+    }
+
+    .danger-header p { font-size: .82rem; color: #991b1b; margin: 0; }
+
+    /* ── Order summary snapshot ── */
+    .order-snapshot {
+        padding: 1.5rem 1.6rem;
+        border-bottom: 1.5px solid var(--border);
+    }
+
+    .snapshot-label {
+        font-size: .7rem; text-transform: uppercase;
+        letter-spacing: .08em; font-weight: 600;
+        color: var(--ink-muted); margin-bottom: .9rem;
+    }
+
+    .snapshot-row {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: .4rem 0;
+        font-size: .85rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .snapshot-row:last-child { border-bottom: none; }
+    .snapshot-row__key { color: var(--ink-muted); }
+    .snapshot-row__val { color: var(--ink); font-weight: 500; }
+    .snapshot-row__val.mono { font-family: var(--font-mono); font-size: .78rem; }
+
+    .badge {
+        display: inline-flex; align-items: center; gap: .3rem;
+        padding: .22rem .65rem; border-radius: 100px;
+        font-size: .72rem; font-weight: 600; letter-spacing: .03em;
+    }
+    .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; display: block; }
+    .badge-pending   { background: #fef9ec; color: #92640a; border: 1px solid #fde68a; }
+    .badge-pending::before { background: #d97706; }
+    .badge-confirmed { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-confirmed::before { background: #3b82f6; }
+    .badge-shipped   { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .badge-shipped::before { background: #22c55e; }
+    .badge-delivered { background: #f0fdf4; color: #14532d; border: 1px solid #86efac; }
+    .badge-delivered::before { background: #16a34a; }
+    .badge-cancelled { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .badge-cancelled::before { background: #ef4444; }
+    .badge-refunded  { background: #fdf4ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+    .badge-refunded::before { background: #a855f7; }
+
+    /* ── Items preview ── */
+    .items-preview {
+        padding: 1rem 1.6rem;
+        border-bottom: 1.5px solid var(--border);
+        background: var(--surface-2);
+    }
+
+    .items-preview .snapshot-label { margin-bottom: .6rem; }
+
+    .item-chip {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: .82rem;
+        padding: .35rem 0;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink);
+    }
+
+    .item-chip:last-child { border-bottom: none; }
+    .item-chip__name { font-weight: 500; }
+    .item-chip__detail { color: var(--ink-muted); font-size: .78rem; font-family: var(--font-mono); }
+
+    /* ── Warning ── */
+    .warn-box {
+        display: flex;
+        gap: .7rem;
+        padding: 1.1rem 1.6rem;
+        background: var(--danger-bg);
+        border-bottom: 1.5px solid var(--danger-border);
+        font-size: .83rem;
+        color: #7f1d1d;
+        line-height: 1.55;
+    }
+
+    .warn-box svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: .1rem; color: var(--danger); }
+
+    /* ── Actions ── */
+    .delete-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.2rem 1.6rem;
+    }
+
+    .btn-cancel {
+        display: inline-flex; align-items: center; gap: .4rem;
+        padding: .65rem 1.2rem;
+        border: 1.5px solid var(--border); border-radius: var(--radius);
+        background: var(--surface); font-family: var(--font-body);
+        font-size: .85rem; color: var(--ink-muted); text-decoration: none; transition: all .15s;
+    }
+
+    .btn-cancel:hover { border-color: var(--ink); color: var(--ink); text-decoration: none; }
+
+    .btn-delete {
+        display: inline-flex; align-items: center; gap: .45rem;
+        padding: .65rem 1.5rem;
+        background: var(--danger); color: #fff; border: none;
+        border-radius: var(--radius); font-family: var(--font-body);
+        font-size: .85rem; font-weight: 600; cursor: pointer;
+        transition: background .18s, transform .15s;
+        letter-spacing: .01em;
+    }
+
+    .btn-delete:hover { background: #dc2626; transform: translateY(-1px); }
+    .btn-delete:active { transform: translateY(0); }
+    .btn-delete svg { width: 15px; height: 15px; }
+
+    /* ── Shake on hover ── */
+    @@keyframes shake {
+        0%,100% { transform: translateX(0); }
+        20%,60% { transform: translateX(-3px); }
+        40%,80% { transform: translateX(3px); }
+    }
+
+    .btn-delete:focus { animation: shake .4s ease; outline: none; }
+</style>
+
+<div class="delete-wrapper">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a asp-action="Index">Orders</a>
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+        <a asp-action="Details" asp-route-id="@Model.Id">Details</a>
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+        <span>Delete</span>
+    </div>
+
+    <div class="danger-card">
+
+        <!-- Header -->
+        <div class="danger-header">
+            <div class="danger-header__icon">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <div>
+                <h1>Delete Order?</h1>
+                <p>This action is permanent and cannot be undone.</p>
+            </div>
+        </div>
+
+        <!-- Order snapshot -->
+        <div class="order-snapshot">
+            <div class="snapshot-label">Order being deleted</div>
+            <div class="snapshot-row">
+                <span class="snapshot-row__key">Order ID</span>
+                <span class="snapshot-row__val mono">@Model.Id</span>
+            </div>
+            <div class="snapshot-row">
+                <span class="snapshot-row__key">Customer</span>
+                <span class="snapshot-row__val mono">@Model.CustomerId</span>
+            </div>
+            <div class="snapshot-row">
+                <span class="snapshot-row__key">Status</span>
+                <span class="snapshot-row__val"><span class="badge @badgeClass">@Model.Status</span></span>
+            </div>
+            <div class="snapshot-row">
+                <span class="snapshot-row__key">Order Date</span>
+                <span class="snapshot-row__val">@Model.OrderDate.ToString("MMMM d, yyyy")</span>
+            </div>
+            <div class="snapshot-row">
+                <span class="snapshot-row__key">Total</span>
+                <span class="snapshot-row__val" style="font-family:var(--font-mono);font-size:.95rem;color:var(--ink)">
+                    $@Model.Total.ToString("N2")
+                </span>
+            </div>
+        </div>
+
+        <!-- Items preview -->
+        @if (Model.Items.Any())
+        {
+            <div class="items-preview">
+                <div class="snapshot-label">@Model.Items.Count item@(Model.Items.Count != 1 ? "s" : "") will also be removed</div>
+                @foreach (var item in Model.Items)
+                {
+                    <div class="item-chip">
+                        <span class="item-chip__name">@item.ProductName</span>
+                        <span class="item-chip__detail">×@item.Quantity · $@item.Total.ToString("N2")</span>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Warning -->
+        <div class="warn-box">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>
+                Deleting this order will permanently remove all its data from the database.
+                Consider changing the status to <strong>Cancelled</strong> instead
+                if you want to keep a record.
+            </span>
+        </div>
+
+        <!-- Actions -->
+        <div class="delete-actions">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn-cancel">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:14px;height:14px">
+                    <path stroke-linecap="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Keep Order
+            </a>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-delete">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    Yes, Delete Permanently
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>

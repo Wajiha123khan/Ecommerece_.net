@@ -1,0 +1,245 @@
+@*
+    VIEW   : Views/Customers/Edit.cshtml
+    MODEL  : UpdateCustomerDto
+    ROUTE  : GET  /Customers/Edit/{id}  → pre-filled form dikhao
+             POST /Customers/Edit/{id}  → updated data save karo
+    PURPOSE: Existing customer edit karna
+    NOTE   : ViewBag.CustomerId → controller ne Id pass kiya hai form action ke liye
+             Password yahan nahi — update mein password change nahi hota
+*@
+@model AspnetCoreMvcFull.DTOs.Customer.UpdateCustomerDto
+
+@{
+    ViewData["Title"] = "Edit Customer";
+    var customerId = ViewBag.CustomerId as string;  @* Controller se aaya hua Id *@
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- {{!-- Page Header --}} -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">
+        <span class="text-muted fw-light">Customers /</span> Edit
+      </h4>
+      <p class="text-muted mb-0">Update customer details below</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+      <i class="bx bx-arrow-back me-1"></i> Back to List
+    </a>
+  </div>
+
+  @*
+    asp-action="Edit" asp-route-id="@customerId"
+    → form POST /Customers/Edit/{id} pe submit hoga
+  *@
+  <form asp-action="Edit" asp-route-id="@customerId" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+
+      <!-- {{!-- ─── LEFT COLUMN: Personal Info ─── --}} -->
+      <div class="col-md-8">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bx bx-user me-2"></i>Personal Information</h5>
+          </div>
+          <div class="card-body">
+
+            <!-- {{!-- First Name + Last Name --}} -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label asp-for="FirstName" class="form-label fw-semibold">
+                  First Name <span class="text-danger">*</span>
+                </label>
+                <input asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger small"></span>
+              </div>
+              <div class="col-md-6">
+                <label asp-for="LastName" class="form-label fw-semibold">
+                  Last Name <span class="text-danger">*</span>
+                </label>
+                <input asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger small"></span>
+              </div>
+            </div>
+
+            <!-- {{!-- Email --}} -->
+            <div class="mb-3">
+              <label asp-for="Email" class="form-label fw-semibold">
+                Email Address <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bx bx-envelope"></i></span>
+                <input asp-for="Email" class="form-control" type="email" />
+              </div>
+              <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <!-- {{!-- Phone --}} -->
+            <div class="mb-3">
+              <label asp-for="Phone" class="form-label fw-semibold">
+                Phone Number <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bx bx-phone"></i></span>
+                <input asp-for="Phone" class="form-control" type="tel" />
+              </div>
+              <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+
+            <!-- {{!-- IsActive Toggle --}} -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold d-block">Account Status</label>
+              <div class="form-check form-switch">
+                <input asp-for="IsActive"
+                       class="form-check-input"
+                       type="checkbox"
+                       role="switch"
+                       id="isActiveSwitch" />
+                <label class="form-check-label" for="isActiveSwitch">
+                  Active Customer
+                </label>
+              </div>
+              <small class="text-muted">Inactive customers cannot log in</small>
+            </div>
+
+            <!-- {{!-- Password Note --}} -->
+            <div class="alert alert-info d-flex align-items-center py-2" role="alert">
+              <i class="bx bx-info-circle me-2"></i>
+              <small>Password cannot be changed here. Use the dedicated <strong>Change Password</strong> feature.</small>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- {{!-- ─── Address Section ─── --}} -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bx bx-map me-2"></i>Addresses</h5>
+          </div>
+          <div class="card-body">
+
+            @*
+              Model.Addresses loop → existing addresses pre-fill karo
+              Index i → Addresses[0], Addresses[1] etc. for correct model binding
+            *@
+            @for (int i = 0; i < Model.Addresses.Count; i++)
+            {
+              <div class="border rounded p-3 mb-3 position-relative">
+                <span class="badge bg-label-primary position-absolute top-0 end-0 m-2">
+                  Address @(i + 1)
+                </span>
+
+                <div class="row">
+                  <div class="col-12 mb-3">
+                    <label class="form-label fw-semibold">Street</label>
+                    <input name="Addresses[@i].Street"
+                           value="@Model.Addresses[i].Street"
+                           class="form-control" />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">City</label>
+                    <input name="Addresses[@i].City"
+                           value="@Model.Addresses[i].City"
+                           class="form-control" />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">State</label>
+                    <input name="Addresses[@i].State"
+                           value="@Model.Addresses[i].State"
+                           class="form-control" />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Zip Code</label>
+                    <input name="Addresses[@i].ZipCode"
+                           value="@Model.Addresses[i].ZipCode"
+                           class="form-control" />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Country</label>
+                    <input name="Addresses[@i].Country"
+                           value="@Model.Addresses[i].Country"
+                           class="form-control" />
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input class="form-check-input"
+                             type="checkbox"
+                             name="Addresses[@i].IsDefault"
+                             value="true"
+                             id="isDefault@i"
+                             @(Model.Addresses[i].IsDefault ? "checked" : "") />
+                      <label class="form-check-label" for="isDefault@i">
+                        Default address
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @* Agar koi address nahi hai to empty form dikhao *@
+            @if (!Model.Addresses.Any())
+            {
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <label class="form-label fw-semibold">Street</label>
+                  <input name="Addresses[0].Street" class="form-control" placeholder="123 Main Street" />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-semibold">City</label>
+                  <input name="Addresses[0].City" class="form-control" placeholder="Karachi" />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-semibold">State</label>
+                  <input name="Addresses[0].State" class="form-control" placeholder="Sindh" />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-semibold">Zip Code</label>
+                  <input name="Addresses[0].ZipCode" class="form-control" placeholder="74000" />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-semibold">Country</label>
+                  <input name="Addresses[0].Country" class="form-control" placeholder="Pakistan" />
+                </div>
+              </div>
+            }
+
+          </div>
+        </div>
+      </div>
+
+      <!-- {{!-- ─── RIGHT COLUMN: Actions ─── --}} -->
+      <div class="col-md-4">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0">Actions</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted small">
+              Save changes or go back without updating.
+            </p>
+          </div>
+          <div class="card-footer d-grid gap-2">
+            <button type="submit" class="btn btn-warning">
+              <i class="bx bx-save me-1"></i> Update Customer
+            </button>
+            <a asp-action="Details" asp-route-id="@customerId" class="btn btn-outline-info">
+              <i class="bx bx-show me-1"></i> View Details
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+              Cancel
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </form>
+
+</div>
+
+@section PageScripts {
+  <partial name="_ValidationScriptsPartial" />
+}

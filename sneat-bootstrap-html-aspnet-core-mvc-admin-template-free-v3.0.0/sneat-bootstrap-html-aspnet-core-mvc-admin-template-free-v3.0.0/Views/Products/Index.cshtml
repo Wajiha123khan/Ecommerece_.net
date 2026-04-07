@@ -1,0 +1,66 @@
+@model IEnumerable<AspnetCoreMvcFull.DTOs.Product.ProductResponseDto>
+
+@{
+  ViewData["Title"] = "Products";
+}
+
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Products</h5>
+        <a href="/Products/Create" class="btn btn-primary">
+          <i class="bx bx-plus me-1"></i>
+          <span>New Product</span>
+        </a>
+      </div>
+      <div class="table-responsive text-nowrap">
+        <table class="table">
+          <thead class="table-light">
+            <tr>
+              <th>Name</th>
+              <th class="text-end">Price</th>
+              <th class="text-end">Stock</th>
+              <th style="width: 140px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="table-border-bottom-0">
+          @if (Model is null || !Model.Any())
+          {
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">
+                No products found.
+              </td>
+            </tr>
+          }
+          else
+          {
+            foreach (var item in Model)
+            {
+              <tr>
+                <td>@item.Name</td>
+                <td class="text-end">@item.Price.ToString("C")</td>
+                <td class="text-end">@item.Stock</td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <a href="/Products/Details/@item.Id" class="btn btn-sm btn-icon btn-text-secondary rounded-pill">
+                      <i class="bx bx-show"></i>
+                    </a>
+                    <a href="/Products/Edit/@item.Id" class="btn btn-sm btn-icon btn-text-primary rounded-pill">
+                      <i class="bx bx-edit"></i>
+                    </a>
+                    <a href="/Products/Delete/@item.Id" class="btn btn-sm btn-icon btn-text-danger rounded-pill">
+                      <i class="bx bx-trash"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
